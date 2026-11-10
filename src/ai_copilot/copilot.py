@@ -24,10 +24,13 @@ class AICopilotEngine:
         user_permissions: Dict[str, Any],
         is_manager: bool = False,
         chat_history: Optional[List[Dict[str, str]]] = None,
+        is_mgr: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Process a user question, identify intent, execute verified tool, and synthesize answer.
         """
+        if is_mgr is not None:
+            is_manager = is_mgr
         q_lower = query.lower().strip()
 
         # Intent Routing based on natural language keywords

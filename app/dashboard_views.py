@@ -1113,7 +1113,7 @@ def render_ai_copilot_view(user: Dict[str, Any], perms: Dict[str, Any]):
     if user_query:
         st.session_state["chat_history"].append({"role": "user", "message": user_query})
         with st.spinner("Executing analytical dispatch and synthesizing response..."):
-            res = copilot.ask(user_query, perms, is_mgr=is_mgr)
+            res = copilot.ask(user_query, perms, is_manager=is_mgr)
             bot_text = res["answer"]
             if res.get("methodology"):
                 bot_text += f"\n\n*Analytical Method: {res['methodology']}*"
