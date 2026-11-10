@@ -18,6 +18,7 @@ from app.components import (
     create_gauge_chart,
     apply_dark_theme,
 )
+from config.settings import settings
 from src.security.rbac import (
     MODULES,
     ACTIONS,
@@ -1161,7 +1162,7 @@ def render_security_center_view(user: Dict[str, Any], perms: Dict[str, Any]):
                 new_role = st.selectbox("Role", ["employee", "manager"])
                 new_dept = st.text_input("Department", value="Analytics")
 
-            create_submit = st.form_submit("Create Account")
+            create_submit = st.form_submit_button("Create Account")
             if create_submit:
                 if not new_uname or not new_pass or not new_email:
                     st.error("Please fill in all required fields.")
