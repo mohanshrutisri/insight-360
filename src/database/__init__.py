@@ -1,0 +1,45 @@
+"""Insight 360 Database Module."""
+from src.database.connection import db_manager, Base
+from src.database.schema import (
+    User,
+    UserPermission,
+    AuditLog,
+    Customer,
+    Order,
+    OrderItem,
+    Product,
+    Payment,
+    Review,
+    Seller,
+    DataQualityReport,
+    CleaningLog,
+    CustomerSegmentRecord,
+    SalesForecastRecord,
+    DetectedAnomalyRecord,
+    BusinessInsightRecord,
+    init_db,
+)
+from src.database.repository import repo
+
+__all__ = [
+    "db_manager",
+    "Base",
+    "init_db",
+    "repo",
+    "User",
+    "UserPermission",
+    "AuditLog",
+    "Customer",
+    "Order",
+    "OrderItem",
+    "Product",
+    "Payment",
+    "Review",
+    "Seller",
+    "DataQualityReport",
+    "CleaningLog",
+    "CustomerSegmentRecord",
+    "SalesForecastRecord",
+    "DetectedAnomalyRecord",
+    "BusinessInsightRecord",
+]
