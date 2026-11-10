@@ -1,6 +1,8 @@
 # Core Data & Numerical Computing
 pandas>=2.1.0,<3.0.0
 numpy>=1.26.0,<2.0.0
+pyarrow>=18.0.0,<19.0.0
+bcrypt>=4.0.0
 
 # Database & ORM
 SQLAlchemy>=2.0.25,<3.0.0
