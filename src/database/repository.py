@@ -65,10 +65,30 @@ class Repository:
             session.close()
 
     def get_user_permissions(self, user_id: str) -> Dict[str, Dict[str, bool]]:
-        """Retrieve all module permissions for a user."""
+        """Retrieve all module permissions for a user. Seeds defaults if unseeded."""
         session = db_manager.get_session()
         try:
             perms = session.query(UserPermission).filter(UserPermission.user_id == user_id).all()
+            if not perms:
+                user = session.query(User).filter(User.user_id == user_id).first()
+                if user:
+                    from src.security.rbac import MANAGER_DEFAULT_PERMISSIONS, EMPLOYEE_DEFAULT_PERMISSIONS
+                    defaults = MANAGER_DEFAULT_PERMISSIONS if user.role == "manager" else EMPLOYEE_DEFAULT_PERMISSIONS
+                    for mod_k, acts in defaults.items():
+                        new_p = UserPermission(
+                            user_id=user_id,
+                            module_key=mod_k,
+                            can_view=acts.get("VIEW", False),
+                            can_create=acts.get("CREATE", False),
+                            can_edit=acts.get("EDIT", False),
+                            can_delete=acts.get("DELETE", False),
+                            can_export=acts.get("EXPORT", False),
+                            can_manage=acts.get("MANAGE", False),
+                        )
+                        session.add(new_p)
+                    session.commit()
+                    perms = session.query(UserPermission).filter(UserPermission.user_id == user_id).all()
+
             result = {}
             for p in perms:
                 result[p.module_key] = {
@@ -174,19 +194,22 @@ class Repository:
             session.add(user)
             session.flush()
 
-            if permissions:
-                for mod, acts in permissions.items():
-                    perm = UserPermission(
-                        user_id=user_id,
-                        module_key=mod,
-                        can_view=acts.get("VIEW", False),
-                        can_create=acts.get("CREATE", False),
-                        can_edit=acts.get("EDIT", False),
-                        can_delete=acts.get("DELETE", False),
-                        can_export=acts.get("EXPORT", False),
-                        can_manage=acts.get("MANAGE", False),
-                    )
-                    session.add(perm)
+            if permissions is None:
+                from src.security.rbac import MANAGER_DEFAULT_PERMISSIONS, EMPLOYEE_DEFAULT_PERMISSIONS
+                permissions = MANAGER_DEFAULT_PERMISSIONS if role == "manager" else EMPLOYEE_DEFAULT_PERMISSIONS
+
+            for mod, acts in permissions.items():
+                perm = UserPermission(
+                    user_id=user_id,
+                    module_key=mod,
+                    can_view=acts.get("VIEW", False),
+                    can_create=acts.get("CREATE", False),
+                    can_edit=acts.get("EDIT", False),
+                    can_delete=acts.get("DELETE", False),
+                    can_export=acts.get("EXPORT", False),
+                    can_manage=acts.get("MANAGE", False),
+                )
+                session.add(perm)
 
             session.commit()
             return user_id

@@ -133,21 +133,33 @@ def main():
             if check_module_permission(perms, mod_key, "VIEW", is_mgr):
                 accessible_items.append((f"{icon} {label}", label, mod_key))
 
+        # Guarantee fallback navigation so user is never trapped with 0 modules
+        if not accessible_items:
+            accessible_items.append(("👁️ My Access & Permissions", "My Access & Permissions", "MY_ACCESS"))
+            accessible_items.append(("ℹ️ About Project", "About Project", "ABOUT_PROJECT"))
+
         labels_display = [item[0] for item in accessible_items]
         clean_labels = [item[1] for item in accessible_items]
 
         # Keep current selection active if authorized
         default_idx = 0
-        if st.session_state["current_page"] in clean_labels:
+        if st.session_state.get("current_page") in clean_labels:
             default_idx = clean_labels.index(st.session_state["current_page"])
 
-        selected_display = st.radio(
-            "Go to Module",
-            labels_display,
-            index=default_idx,
-            label_visibility="collapsed",
-        )
-        selected_clean = clean_labels[labels_display.index(selected_display)]
+        if labels_display:
+            selected_display = st.radio(
+                "Go to Module",
+                labels_display,
+                index=default_idx,
+                label_visibility="collapsed",
+            )
+            if selected_display and selected_display in labels_display:
+                selected_clean = clean_labels[labels_display.index(selected_display)]
+            else:
+                selected_clean = clean_labels[0]
+        else:
+            selected_clean = "My Access & Permissions"
+
         st.session_state["current_page"] = selected_clean
 
         st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 20px 0 16px 0;'>", unsafe_allow_html=True)
