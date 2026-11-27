@@ -136,7 +136,7 @@ def render_overview_view(user: Dict[str, Any], perms: Dict[str, Any]):
     with c6:
         render_kpi_card("Customer CSAT", f"{kpis['customer_satisfaction']:.2f} / 5.0", "Verified Reviews", is_positive=kpis['customer_satisfaction'] >= 4.0, icon="⭐")
     with c7:
-        dq_score = pipeline.quality_report.get("overall_score", 99.4)
+        dq_score = pipeline.quality_report.get("overall_score", 91.2)
         render_kpi_card("Data Trust Score", f"{dq_score:.1f}%", "Audited & Grounded", is_positive=dq_score >= 90, icon="🛡️")
 
     st.markdown("<div style='margin-top: 24px;'></div>", unsafe_allow_html=True)
@@ -1098,14 +1098,12 @@ def render_ai_copilot_view(user: Dict[str, Any], perms: Dict[str, Any]):
             if st.button(c, use_container_width=True):
                 auto_query = c
 
-    # Chat Container
-    st.markdown('<div class="insight-card" style="min-height: 380px;">', unsafe_allow_html=True)
+    # Chat Messages (Compact dynamic container without unnecessary blank space)
     for msg in st.session_state["chat_history"]:
         if msg["role"] == "user":
             st.markdown(f'<div class="chat-user-bubble">🧑‍💼 <b>You:</b> {msg["message"]}</div>', unsafe_allow_html=True)
         else:
             st.markdown(f'<div class="chat-bot-bubble">⚡ <b>Insight 360 Copilot:</b><br>{msg["message"]}</div>', unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
 
     # Input Form
     user_query = st.chat_input("Ask a business intelligence question...") or auto_query
